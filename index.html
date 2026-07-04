@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小卖部 - 零食泡面香烟</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --orange: #E8762E;
+  --orange-light: #FFF3E8;
+  --orange-dark: #C45A1A;
+  --bg: #F7F5F2;
+  --card: #FFFFFF;
+  --text: #1A1A1A;
+  --text-muted: #888788;
+  --border: #E8E6E3;
+  --green: #2E8B57;
+  --red: #D9443A;
+  --shadow: 0 1px 3px rgba(0,0,0,.06);
+  --radius: 12px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* Header */
+.header {
+  background: var(--card);
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.shop-name { font-size: 18px; font-weight: 600; color: var(--orange); }
+.shop-sub { font-size: 11px; color: var(--text-muted); }
+
+/* Category Cards - new fold/expand style */
+.cat-cards {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px 12px 0;
+}
+.cat-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-card-head {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+}
+.cat-card-emoji {
+  font-size: 28px;
+  margin-right: 12px;
+  width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.cat-card-info { flex: 1; }
+.cat-card-name { font-size: 15px; font-weight: 600; }
+.cat-card-count { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.cat-card-arrow {
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: transform .25s;
+  flex-shrink: 0;
+}
+.cat-card.open .cat-card-arrow { transform: rotate(90deg); }
+.cat-products {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s cubic-bezier(.4,0,.2,1);
+}
+.cat-products-inner {
+  padding: 0 8px 8px;
+}
+.cat-products-inner .grid { padding: 0 4px; }
+
+/* Products Grid */
+.products {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 12px 12px 24px;
+}
+.cat-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin: 8px 4px 10px;
+  padding-top: 4px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.product-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform .1s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.product-card:active { transform: scale(.98); }
+.product-img {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  line-height: 1;
+  position: relative;
+  overflow: hidden;
+}
+.product-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.product-info { padding: 10px 12px 12px; }
+.product-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.product-price { font-size: 15px; font-weight: 600; color: var(--orange); }
+.product-price-unit { font-size: 12px; font-weight: 400; }
+.cart-in-badge {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--orange);
+  background: var(--orange-light);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-top: 4px;
+}
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: #fff;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  float: right;
+  margin-top: -28px;
+  position: relative;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1;
+}
+
+/* Cart FAB */
+.cart-fab {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  background: var(--orange);
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 16px rgba(232,118,46,.35);
+  -webkit-tap-highlight-color: transparent;
+}
+.cart-badge {
+  background: #fff;
+  color: var(--orange);
+  border-radius: 50%;
+  min-width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 4px;
+}
+
+/* Cart Panel */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  z-index: 300;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.cart-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--card);
+  z-index: 301;
+  border-radius: 20px 20px 0 0;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform .25s cubic-bezier(.4,0,.2,1);
+  max-width: 500px;
+  margin: 0 auto;
+}
+.cart-panel.show { transform: translateY(0); }
+.cart-handle {
+  width: 36px;
+  height: 4px;
+  background: #DDD;
+  border-radius: 2px;
+  margin: 12px auto 4px;
+}
+.cart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cart-header h3 { font-size: 16px; font-weight: 600; }
+.cart-clear { font-size: 13px; color: var(--text-muted); border: none; background: none; cursor: pointer; }
+.cart-items { flex: 1; overflow-y: auto; padding: 8px 20px; -webkit-overflow-scrolling: touch; }
+.cart-empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cart-item-info { flex: 1; }
+.cart-item-name { font-size: 14px; font-weight: 500; }
+.cart-item-price { font-size: 13px; color: var(--orange); font-weight: 500; margin-top: 2px; }
+.cart-qty {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+.qty-num { width: 24px; text-align: center; font-size: 14px; font-weight: 500; }
+.cart-footer {
+  padding: 12px 20px 20px;
+  border-top: 1px solid var(--border);
+}
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.cart-total-label { font-size: 14px; }
+.cart-total-price { font-size: 20px; font-weight: 700; color: var(--orange); }
+.checkout-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--orange);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.checkout-btn:disabled {
+  background: #CCC;
+  cursor: not-allowed;
+}
+
+/* Checkout Modal */
+.checkout-modal {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+}
+.checkout-modal.show { transform: translateX(0); }
+.checkout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.checkout-head h2 { font-size: 17px; font-weight: 600; }
+.checkout-back {
+  border: none;
+  background: none;
+  font-size: 14px;
+  color: var(--orange);
+  cursor: pointer;
+  padding: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+.checkout-body {
+  flex: 1;
+  padding: 16px 20px;
+  max-width: 500px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* Form */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; color: var(--text); }
+.form-input, .form-textarea, .form-select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  background: var(--card);
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+  font-family: inherit;
+}
+.form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--orange); }
+.form-textarea { resize: vertical; min-height: 60px; }
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%23888788' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+}
+
+/* Order Summary in Checkout */
+.order-summary { margin-top: 16px; }
+.order-summary h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+  color: var(--text-muted);
+}
+.order-total-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 700;
+  padding-top: 12px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  color: var(--orange);
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--orange);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 20px;
+  -webkit-tap-highlight-color: transparent;
+}
+.submit-btn:active { opacity: .9; }
+
+/* Payment Modal */
+.payment-modal {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+}
+.payment-modal.show { transform: translateX(0); }
+.payment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+.payment-head h2 { font-size: 17px; font-weight: 600; }
+.payment-body {
+  flex: 1;
+  padding: 20px;
+  max-width: 400px;
+  margin: 0 auto;
+  width: 100%;
+  text-align: center;
+}
+.payment-amount {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--orange);
+  margin-bottom: 4px;
+}
+.payment-amount-unit { font-size: 18px; }
+.payment-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+.payment-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.payment-tab {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.payment-tab.active {
+  border-color: var(--orange);
+  background: var(--orange-light);
+  color: var(--orange);
+  font-weight: 600;
+}
+.qr-container {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 0 auto;
+  max-width: 280px;
+}
+.qr-img {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.qr-img img { width: 100%; height: 100%; object-fit: contain; }
+.qr-placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #EEE;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  gap: 8px;
+}
+.qr-label { font-size: 14px; font-weight: 500; margin-top: 12px; color: var(--text); }
+.payment-done-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+.order-ref {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+
+/* Order forward card */
+.forward-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 16px 0;
+  text-align: left;
+}
+.forward-card h3 {
+  font-size: 14px; font-weight: 600; margin-bottom: 12px;
+  text-align: center;
+}
+.forward-row {
+  display: flex; justify-content: space-between;
+  font-size: 13px; padding: 4px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.forward-row:last-child { border-bottom: none; }
+.forward-row .label { color: var(--text-muted); }
+.forward-row .val { font-weight: 500; }
+.forward-items {
+  font-size: 13px; color: var(--text);
+  padding: 8px 0; line-height: 1.8;
+}
+.forward-total {
+  display: flex; justify-content: space-between;
+  font-size: 16px; font-weight: 700;
+  padding-top: 8px; margin-top: 4px;
+  border-top: 2px solid var(--text);
+  color: var(--orange);
+}
+.copy-btn {
+  width: 100%; padding: 10px;
+  background: var(--card); color: var(--orange);
+  border: 1px solid var(--orange);
+  border-radius: 8px; font-size: 14px;
+  font-weight: 500; cursor: pointer;
+  margin-top: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+.shop-wechat-section {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px; margin-top: 12px;
+  text-align: center;
+}
+.shop-wechat-section p {
+  font-size: 13px; color: var(--text-muted);
+  margin-bottom: 12px; line-height: 1.6;
+}
+.shop-wechat-qr {
+  width: 140px; height: 140px;
+  margin: 0 auto; border-radius: 8px;
+  overflow: hidden; background: #EEE;
+}
+
+/* Order Success */
+.success-body {
+  text-align: center;
+  padding: 48px 20px;
+}
+.success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin: 0 auto 20px;
+}
+.success-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+.back-shop-btn {
+  padding: 12px 32px;
+  background: var(--orange);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: var(--text);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  z-index: 999;
+  opacity: 0;
+  transition: all .25s;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Responsive: desktop centered */
+@media (min-width: 500px) {
+  .grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <div class="shop-name">街角小卖部</div>
+      <div class="shop-sub">零食 · 泡面 · 香烟 · 饮料</div>
+    </div>
+  </div>
+</header>
+
+<main class="cat-cards" id="catCards"></main>
+
+<button class="cart-fab" id="cartFab" onclick="openCart()">
+  <span>购物车</span>
+  <span class="cart-badge" id="cartBadge">0</span>
+</button>
+
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-handle"></div>
+  <div class="cart-header">
+    <h3>购物车</h3>
+    <button class="cart-clear" onclick="clearCart()">清空</button>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span class="cart-total-label">合计</span>
+      <span class="cart-total-price" id="cartTotal">¥0.00</span>
+    </div>
+    <button class="checkout-btn" id="checkoutBtn" onclick="goCheckout()" disabled>去结算</button>
+  </div>
+</div>
+
+<div class="checkout-modal" id="checkoutModal">
+  <div class="checkout-head">
+    <button class="checkout-back" onclick="backFromCheckout()">返回</button>
+    <h2>确认订单</h2>
+    <div style="width:40px"></div>
+  </div>
+  <div class="checkout-body">
+    <div class="form-group">
+      <label class="form-label">你的称呼</label>
+      <input class="form-input" id="custName" placeholder="如：王哥" maxlength="20">
+    </div>
+    <div class="form-group">
+      <label class="form-label">手机号 / 微信号</label>
+      <input class="form-input" id="custContact" placeholder="方便我联系你确认订单" maxlength="30">
+    </div>
+    <div class="form-group">
+      <label class="form-label">取货方式</label>
+      <select class="form-select" id="pickupMethod">
+        <option value="自取">上门自取</option>
+        <option value="配送">需要配送</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">地址 / 备注</label>
+      <textarea class="form-textarea" id="custNote" placeholder="如果是配送请留下地址；自取可写取货时间" maxlength="100"></textarea>
+    </div>
+
+    <div class="order-summary">
+      <h3>订单内容</h3>
+      <div id="orderItems"></div>
+      <div class="order-total-line">
+        <span>应付金额</span>
+        <span id="orderTotal">¥0.00</span>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitOrder()">确认下单，去付款</button>
+  </div>
+</div>
+
+<div class="payment-modal" id="paymentModal">
+  <div class="payment-head">
+    <div style="width:40px"></div>
+    <h2>付款 & 转发订单</h2>
+    <div style="width:40px"></div>
+  </div>
+  <div class="payment-body">
+    <div class="payment-amount">
+      <span class="payment-amount-unit">¥</span><span id="payAmount">0.00</span>
+    </div>
+    <div class="payment-hint">请扫码支付以上金额</div>
+
+    <div class="payment-tabs">
+      <button class="payment-tab active" data-pay="wechat" onclick="switchPayTab('wechat')">微信支付</button>
+      <button class="payment-tab" data-pay="alipay" onclick="switchPayTab('alipay')">支付宝</button>
+    </div>
+
+    <div class="qr-container">
+      <div class="qr-img" id="qrDisplay">
+        <div class="qr-placeholder" id="qrPlaceholder">
+          <span style="font-size:32px">📱</span>
+          <span>待上传收款码</span>
+        </div>
+      </div>
+      <div class="qr-label" id="qrLabel">微信收款码</div>
+    </div>
+
+    <div class="forward-card" id="forwardCard">
+      <h3>订单信息（请截图发给店主）</h3>
+      <div id="forwardContent"></div>
+      <button class="copy-btn" onclick="copyOrderText()">复制订单信息</button>
+    </div>
+
+    <div class="shop-wechat-section">
+      <p>付款后请扫码加店主微信<br>把上面的订单信息发给店主确认</p>
+      <div class="shop-wechat-qr" id="shopWechatQr"></div>
+    </div>
+
+    <button class="payment-done-btn" onclick="paymentDone()">我已完成付款和转发</button>
+    <div class="order-ref" id="orderRef"></div>
+  </div>
+</div>
+
+<div class="checkout-modal" id="successModal">
+  <div class="checkout-head">
+    <div style="width:40px"></div>
+    <h2>下单完成</h2>
+    <div style="width:40px"></div>
+  </div>
+  <div class="success-body">
+    <div class="success-icon">✓</div>
+    <div class="success-title">下单成功！</div>
+    <div class="success-sub">订单已生成，请记得付款并转发给店主微信。<br>店主确认后尽快联系你安排取货/配送。</div>
+    <button class="back-shop-btn" onclick="backToShop()">回到店铺</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+const products = [
+  // 零食小吃
+  { id: 1, name: '乐事薯片（原味）', price: 8, cat: 'snack', emoji: '🥔', color: '#FFF3E0' },
+  { id: 2, name: '卫龙辣条', price: 3, cat: 'snack', emoji: '🌶️', color: '#FFEBEE' },
+  { id: 3, name: '洽洽瓜子', price: 6, cat: 'snack', emoji: '🌻', color: '#FFF8E1' },
+  { id: 4, name: '酒鬼花生', price: 4, cat: 'snack', emoji: '🥜', color: '#FBE9E7' },
+  { id: 5, name: '旺旺仙贝', price: 5, cat: 'snack', emoji: '🍘', color: '#FFFDE7' },
+  { id: 6, name: '上好佳虾条', price: 4, cat: 'snack', emoji: '🍤', color: '#FCE4EC' },
+  { id: 7, name: '劲仔小鱼干', price: 3, cat: 'snack', emoji: '🐟', color: '#E3F2FD' },
+  { id: 8, name: '盐津铺子话梅', price: 5, cat: 'snack', emoji: '🫐', color: '#F3E5F5' },
+
+  // 方便速食
+  { id: 9, name: '康师傅红烧牛肉面', price: 5, cat: 'noodle', emoji: '🍜', color: '#FFF3E0' },
+  { id: 10, name: '统一老坛酸菜面', price: 4.5, cat: 'noodle', emoji: '🥬', color: '#E8F5E9' },
+  { id: 11, name: '汤达人豚骨拉面', price: 7, cat: 'noodle', emoji: '🍥', color: '#FFF8E1' },
+  { id: 12, name: '嗨吃家酸辣粉', price: 6, cat: 'noodle', emoji: '🍲', color: '#FFEBEE' },
+  { id: 13, name: '自嗨锅（麻辣）', price: 28, cat: 'noodle', emoji: '🔥', color: '#FBE9E7' },
+
+  // 香烟
+  { id: 14, name: '中华（软）', price: 70, cat: 'cigarette', emoji: '🚬', color: '#FCE4EC' },
+  { id: 15, name: '玉溪（软）', price: 23, cat: 'cigarette', emoji: '🚬', color: '#E8EAF6' },
+  { id: 16, name: '黄鹤楼（软蓝）', price: 19, cat: 'cigarette', emoji: '🚬', color: '#E3F2FD' },
+  { id: 17, name: '利群（新版）', price: 14, cat: 'cigarette', emoji: '🚬', color: '#EFEBE9' },
+  { id: 18, name: '芙蓉王（硬）', price: 25, cat: 'cigarette', emoji: '🚬', color: '#E8F5E9' },
+
+  // 饮料
+  { id: 19, name: '可口可乐', price: 3.5, cat: 'drink', emoji: '🥤', color: '#FFEBEE' },
+  { id: 20, name: '雪碧', price: 3.5, cat: 'drink', emoji: '🧊', color: '#E0F7FA' },
+  { id: 21, name: '康师傅冰红茶', price: 4, cat: 'drink', emoji: '🍋', color: '#FFF8E1' },
+  { id: 22, name: '农夫山泉', price: 2, cat: 'drink', emoji: '💧', color: '#E0F7FA' },
+  { id: 23, name: '红牛', price: 6, cat: 'drink', emoji: '⚡', color: '#FFCC02' + '30' },
+
+  // 其他
+  { id: 24, name: '打火机', price: 2, cat: 'other', emoji: '💡', color: '#EFEBE9' },
+  { id: 25, name: '手帕纸（3包装）', price: 5, cat: 'other', emoji: '🧻', color: '#F3E5F5' },
+  { id: 26, name: '一次性杯子（20只）', price: 8, cat: 'other', emoji: '🥛', color: '#E8EAF6' },
+];
+
+// ==================== NOTIFICATION CONFIG ====================
+// 通知方式：顾客下单后，页面显示订单信息 + 店主微信二维码
+// 顾客截图/复制订单信息，手动转发给店主微信确认，零成本
+
+// 收款码图片 - 占位用黑白方块，后续替换为真实收款码图片URL
+// 替换方法：把收款码图片上传到图床(如 sm.ms)，把图片链接填到引号里
+const WECHAT_QR = '';
+const ALIPAY_QR = '';
+// 店主微信二维码图片URL - 顾客扫码加你微信，转发订单
+const SHOP_WECHAT_QR = '';
+
+// ==================== CART ====================
+let cart = JSON.parse(localStorage.getItem('snack_cart') || '{}');
+
+function saveCart() { localStorage.setItem('snack_cart', JSON.stringify(cart)); updateCartUI(); }
+
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  saveCart();
+  showToast('已加入购物车');
+}
+
+function changeQty(id, delta) {
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  saveCart();
+}
+
+function clearCart() {
+  cart = {};
+  saveCart();
+  renderCart();
+}
+
+function cartCount() { return Object.values(cart).reduce((s, v) => s + v, 0); }
+
+function cartTotal() {
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const p = products.find(p => p.id === parseInt(id));
+    return sum + (p ? p.price * qty : 0);
+  }, 0);
+}
+
+function updateCartUI() {
+  const count = cartCount();
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? '' : 'none';
+  document.getElementById('cartTotal').textContent = '¥' + cartTotal().toFixed(2);
+  document.getElementById('checkoutBtn').disabled = count === 0;
+}
+
+// ==================== CATEGORY DATA ====================
+const catConfig = {
+  snack:     { name: '零食小吃', emoji: '🍿', color: '#FFF3E0' },
+  noodle:    { name: '方便速食', emoji: '🍜', color: '#FFF8E1' },
+  cigarette:  { name: '香烟',     emoji: '🚬', color: '#EFEBE9' },
+  drink:     { name: '饮料',     emoji: '🥤', color: '#E0F7FA' },
+  other:     { name: '其他',     emoji: '📦', color: '#F3E5F5' },
+};
+let expandedCat = '';   // currently expanded category key
+
+// ==================== RENDER CATEGORY CARDS ====================
+function renderCatCards() {
+  const container = document.getElementById('catCards');
+  container.innerHTML = Object.entries(catConfig).map(([key, cfg]) => {
+    const count = products.filter(p => p.cat === key).length;
+    const isOpen = expandedCat === key;
+    return `
+      <div class="cat-card${isOpen ? ' open' : ''}" id="catCard_${key}">
+        <div class="cat-card-head" onclick="toggleCat('${key}')">
+          <span class="cat-card-emoji">${cfg.emoji}</span>
+          <div class="cat-card-info">
+            <div class="cat-card-name">${cfg.name}</div>
+            <div class="cat-card-count">${count} 种商品</div>
+          </div>
+          <span class="cat-card-arrow">▶</span>
+        </div>
+        <div class="cat-products" id="catProd_${key}">
+          <div class="cat-products-inner">
+            <div class="grid">${products.filter(p => p.cat === key).map(p => productCard(p)).join('')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // set max-height after rendering so CSS transition works
+  requestAnimationFrame(() => {
+    Object.keys(catConfig).forEach(key => {
+      const el = document.getElementById('catProd_' + key);
+      if (expandedCat === key) {
+        el.style.maxHeight = el.scrollHeight + 'px';
+      } else {
+        el.style.maxHeight = '0';
+      }
+    });
+  });
+}
+
+function toggleCat(key) {
+  if (expandedCat === key) {
+    expandedCat = '';
+  } else {
+    expandedCat = key;
+  }
+  renderCatCards();
+}
+
+function productCard(p) {
+  const qty = cart[p.id] || 0;
+  return `
+    <div class="product-card" onclick="addToCart(${p.id})">
+      <div class="product-img" style="background:${p.color}">${p.emoji}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <span class="product-price">¥${p.price}<span class="product-price-unit"> /份</span></span>
+        ${qty > 0 ? `<span class="cart-in-badge">${qty}件在购物车</span>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ==================== CART PANEL ====================
+function openCart() {
+  if (cartCount() === 0) { showToast('购物车是空的'); return; }
+  renderCart();
+  document.getElementById('cartPanel').classList.add('show');
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart() {
+  document.getElementById('cartPanel').classList.remove('show');
+  document.getElementById('overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItems');
+  const items = Object.entries(cart);
+  if (items.length === 0) {
+    container.innerHTML = '<div class="cart-empty">购物车空空如也<br>去挑点好吃的吧</div>';
+    return;
+  }
+  container.innerHTML = items.map(([id, qty]) => {
+    const p = products.find(p => p.id === parseInt(id));
+    if (!p) return '';
+    return `
+      <div class="cart-item">
+        <div class="cart-item-info">
+          <div class="cart-item-name">${p.name}</div>
+          <div class="cart-item-price">¥${(p.price * qty).toFixed(2)}</div>
+        </div>
+        <div class="cart-qty">
+          <button class="qty-btn" onclick="changeQty(${id},-1)">−</button>
+          <span class="qty-num">${qty}</span>
+          <button class="qty-btn" onclick="changeQty(${id},1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==================== CHECKOUT ====================
+function goCheckout() {
+  if (cartCount() === 0) return;
+  renderOrderSummary();
+  closeCart();
+  document.getElementById('checkoutModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function backFromCheckout() {
+  document.getElementById('checkoutModal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+function renderOrderSummary() {
+  const container = document.getElementById('orderItems');
+  container.innerHTML = Object.entries(cart).map(([id, qty]) => {
+    const p = products.find(p => p.id === parseInt(id));
+    if (!p) return '';
+    return `
+      <div class="order-item">
+        <span>${p.name} x${qty}</span>
+        <span>¥${(p.price * qty).toFixed(2)}</span>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('orderTotal').textContent = '¥' + cartTotal().toFixed(2);
+}
+
+function submitOrder() {
+  const name = document.getElementById('custName').value.trim();
+  const contact = document.getElementById('custContact').value.trim();
+  const pickup = document.getElementById('pickupMethod').value;
+  const note = document.getElementById('custNote').value.trim();
+
+  if (!name) { showToast('请填写你的称呼'); return; }
+  if (!contact) { showToast('请填写手机号或微信号'); return; }
+
+  const order = {
+    id: 'ORD' + Date.now().toString(36).toUpperCase(),
+    name,
+    contact,
+    pickup,
+    note,
+    items: Object.entries(cart).map(([id, qty]) => {
+      const p = products.find(p => p.id === parseInt(id));
+      return { name: p.name, price: p.price, qty };
+    }),
+    total: cartTotal(),
+    time: new Date().toLocaleString('zh-CN'),
+  };
+
+  // Save to localStorage
+  const orders = JSON.parse(localStorage.getItem('snack_orders') || '[]');
+  orders.push(order);
+  localStorage.setItem('snack_orders', JSON.stringify(orders));
+
+  // Show payment page
+  document.getElementById('payAmount').textContent = order.total.toFixed(2);
+  document.getElementById('orderRef').textContent = '订单编号：' + order.id;
+  document.getElementById('checkoutModal').classList.remove('show');
+  document.getElementById('paymentModal').classList.add('show');
+
+  // Render QR codes and forward card
+  renderQR();
+  renderForwardCard(order);
+  renderShopWechatQr();
+}
+
+function renderForwardCard(order) {
+  const itemsHtml = order.items.map(i =>
+    `<div>${i.name} x${i.qty} —— ¥${(i.price * i.qty).toFixed(2)}</div>`
+  ).join('');
+  document.getElementById('forwardContent').innerHTML = `
+    <div class="forward-row"><span class="label">订单编号</span><span class="val">${order.id}</span></div>
+    <div class="forward-row"><span class="label">称呼</span><span class="val">${order.name}</span></div>
+    <div class="forward-row"><span class="label">联系方式</span><span class="val">${order.contact}</span></div>
+    <div class="forward-row"><span class="label">取货方式</span><span class="val">${order.pickup}</span></div>
+    <div class="forward-row"><span class="label">备注</span><span class="val">${order.note || '无'}</span></div>
+    <div class="forward-items">${itemsHtml}</div>
+    <div class="forward-total"><span>合计</span><span>¥${order.total.toFixed(2)}</span></div>
+  `;
+  window._currentOrder = order;
+}
+
+function renderShopWechatQr() {
+  const el = document.getElementById('shopWechatQr');
+  if (SHOP_WECHAT_QR) {
+    el.innerHTML = `<img src="${SHOP_WECHAT_QR}" alt="店主微信二维码" style="width:100%;height:100%;object-fit:contain;">`;
+    el.style.background = '#fff';
+  } else {
+    el.innerHTML = makeCheckerPlaceholder('店主微信码');
+    el.style.background = '#EEE';
+  }
+}
+
+function makeCheckerPlaceholder(label) {
+  let rects = '';
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      if ((r + c) % 2 === 0) rects += `<rect x="${c*12.5}" y="${r*12.5}" width="12.5" height="12.5" fill="#000"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><rect width="100" height="100" fill="#fff"/>${rects}<text x="50" y="54" text-anchor="middle" font-size="7" fill="#fff" font-family="sans-serif">${label}</text></svg>`;
+}
+
+function copyOrderText() {
+  const o = window._currentOrder;
+  if (!o) return;
+  const lines = [
+    `--- 订单信息 ---`,
+    `订单编号：${o.id}`,
+    `称呼：${o.name}`,
+    `联系方式：${o.contact}`,
+    `取货方式：${o.pickup}`,
+    `备注：${o.note || '无'}`,
+    ``,
+    ...o.items.map(i => `${i.name} x${i.qty} —— ¥${(i.price * i.qty).toFixed(2)}`),
+    ``,
+    `合计：¥${o.total.toFixed(2)}`,
+    `下单时间：${o.time}`,
+  ];
+  const text = lines.join('\n');
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已复制，去微信粘贴给店主');
+    }).catch(() => {
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast('已复制，去微信粘贴给店主'); }
+  catch(e) { showToast('复制失败，请手动截图'); }
+  document.body.removeChild(ta);
+}
+
+function renderQR() {
+  const container = document.getElementById('qrDisplay');
+  const label = document.getElementById('qrLabel');
+  const activeTab = document.querySelector('.payment-tab.active');
+  const tab = activeTab ? activeTab.dataset.pay : 'wechat';
+  const qrSrc = tab === 'wechat' ? WECHAT_QR : ALIPAY_QR;
+
+  if (qrSrc) {
+    container.innerHTML = `<img src="${qrSrc}" alt="${tab === 'wechat' ? '微信' : '支付宝'}收款码" style="width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;">`;
+  } else {
+    container.innerHTML = makeCheckerPlaceholder(tab === 'wechat' ? '微信收款码' : '支付宝收款码');
+  }
+  label.textContent = tab === 'wechat' ? '微信收款码' : '支付宝收款码';
+}
+
+function switchPayTab(type) {
+  document.querySelectorAll('.payment-tab').forEach(t => t.classList.remove('active'));
+  const tab = document.querySelector(`.payment-tab[data-pay="${type}"]`);
+  if (tab) tab.classList.add('active');
+  renderQR();
+}
+
+function paymentDone() {
+  document.getElementById('paymentModal').classList.remove('show');
+  document.getElementById('successModal').classList.add('show');
+
+  // Clear cart
+  cart = {};
+  saveCart();
+}
+
+function backToShop() {
+  document.getElementById('successModal').classList.remove('show');
+  document.body.style.overflow = '';
+  renderCatCards();
+}
+
+// ==================== TOAST ====================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ==================== INIT ====================
+renderCatCards();
+updateCartUI();
+</script>
+</body>
+</html>
