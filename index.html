@@ -132,7 +132,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+  font-size: 48px;
   line-height: 1;
   position: relative;
   overflow: hidden;
@@ -141,6 +141,20 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.product-emoji {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.08));
+}
+.product-emoji.fallback {
+  position: absolute;
+  top: 0; left: 0;
 }
 .product-info { padding: 10px 12px 12px; }
 .product-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
@@ -791,47 +805,55 @@ body {
 // ==================== DATA ====================
 const products = [
   // 零食小吃
-  { id: 1,  name: '双汇泡面搭档',      price: 3,    cat: 'snack', emoji: '🌭',  color: '#FFF3E0' },
-  { id: 2,  name: '乐事薯片',           price: 8,    cat: 'snack', emoji: '🥔',  color: '#FFF8E1' },
-  { id: 3,  name: '三只松鼠',           price: 6.5,  cat: 'snack', emoji: '🐿️', color: '#F3E5F5' },
-  { id: 4,  name: '亲嘴烧',            price: 1.5,  cat: 'snack', emoji: '🔥',  color: '#FFEBEE' },
-  { id: 5,  name: '纳宝丽芝士威化饼干',  price: 3,    cat: 'snack', emoji: '🧀',  color: '#FFFDE7' },
-  { id: 6,  name: '双汇脆皮玉米肠',      price: 3,    cat: 'snack', emoji: '🌽',  color: '#E8F5E9' },
-  { id: 7,  name: '劲仔小鱼',           price: 2,    cat: 'snack', emoji: '🐟',  color: '#E3F2FD' },
-  { id: 8,  name: '手撕风干鸡肉',        price: 13,   cat: 'snack', emoji: '🍗',  color: '#FBE9E7' },
-  { id: 9,  name: '小滑头辣片',         price: 3,    cat: 'snack', emoji: '🌶️', color: '#E8EAF6' },
-  { id: 10, name: '卫龙大面筋辣条',      price: 5,    cat: 'snack', emoji: '🍡',  color: '#FCE4EC' },
-  { id: 11, name: '卫龙酸辣魔芋爽',      price: 3,    cat: 'snack', emoji: '🧊',  color: '#EDE7F6' },
-  { id: 12, name: '卫龙酸菜魔芋爽',      price: 3,    cat: 'snack', emoji: '🥬',  color: '#E0F2F1' },
-  { id: 13, name: '五角包',            price: 1,    cat: 'snack', emoji: '🍬',  color: '#FFF9C4' },
-  { id: 14, name: '神厨小福贵',         price: 4,    cat: 'snack', emoji: '🫘',  color: '#F9FBE7' },
+  { id: 1,  name: '双汇泡面搭档',      price: 3,    cat: 'snack', emoji: '🌭',  color: '#FFF3E0', img: '' },
+  { id: 2,  name: '乐事薯片（原味）',    price: 8,    cat: 'snack', emoji: '🥔',  color: '#FFF8E1', img: 'images/leshi-yuanwei.jpg' },
+  { id: 38, name: '乐事薯片（黄瓜味）',     price: 8,    cat: 'snack', emoji: '🥒',  color: '#E8F5E9', img: 'images/leshi-huanggua.jpg' },
+  { id: 39, name: '乐事薯片（意大利红烩味）', price: 8,    cat: 'snack', emoji: '🍝',  color: '#FBE9E7', img: 'images/leshi-yidali.jpg' },
+  { id: 40, name: '乐事薯片（青柠味）',   price: 8,    cat: 'snack', emoji: '🍋',  color: '#E8F5E9', img: 'images/leshi-qingning.jpg' },
+  { id: 3,  name: '三只松鼠',           price: 6.5,  cat: 'snack', emoji: '🐿️',  color: '#F3E5F5', img: '' },
+  { id: 4,  name: '亲嘴烧',            price: 1.5,  cat: 'snack', emoji: '🔥',  color: '#FFEBEE', img: 'images/qin-zuishao.jpg' },
+  { id: 5,  name: '纳宝丽芝士威化饼干',  price: 3,    cat: 'snack', emoji: '🧀',  color: '#FFFDE7', img: '' },
+  { id: 6,  name: '双汇脆皮玉米肠',      price: 3,    cat: 'snack', emoji: '🌽',  color: '#E8F5E9', img: '' },
+  { id: 7,  name: '劲仔小鱼',           price: 2,    cat: 'snack', emoji: '🐟',  color: '#E3F2FD', img: 'images/jinzai-xiaoyu.jpg' },
+  { id: 8,  name: '手撕风干鸡肉',        price: 13,   cat: 'snack', emoji: '🍗',  color: '#FBE9E7', img: 'images/shou-si-jirou.jpg' },
+  { id: 9,  name: '小滑头辣片',         price: 3,    cat: 'snack', emoji: '🌶️',  color: '#E8EAF6', img: '' },
+  { id: 10, name: '卫龙大面筋辣条',      price: 5,    cat: 'snack', emoji: '🍡',  color: '#FCE4EC', img: 'images/weilong-damianjin.jpg' },
+  { id: 11, name: '卫龙酸辣魔芋爽',      price: 3,    cat: 'snack', emoji: '🧊',  color: '#EDE7F6', img: 'images/weilong-suanla-moyu.jpg' },
+  { id: 12, name: '卫龙香辣魔芋爽',      price: 3,    cat: 'snack', emoji: '🌶️',  color: '#E8EAF6', img: 'images/weilong-xiangla-moyu.jpg' },
+  { id: 13, name: '五角包',            price: 1,    cat: 'snack', emoji: '🍬',  color: '#FFF9C4', img: '' },
+  { id: 14, name: '神厨小福贵',         price: 4,    cat: 'snack', emoji: '🫘',  color: '#F9FBE7', img: 'images/shenchu-xiaofugui.jpg' },
 
   // 方便速食
-  { id: 15, name: '康师傅红烧牛肉面',     price: 4,    cat: 'noodle', emoji: '🍜', color: '#FFF3E0' },
-  { id: 16, name: '康师傅老坛酸菜牛肉面',  price: 4,    cat: 'noodle', emoji: '🍜', color: '#E8F5E9' },
-  { id: 17, name: '康师傅金汤肥牛面',     price: 4,    cat: 'noodle', emoji: '🍜', color: '#FFF8E1' },
-  { id: 18, name: '三养炸酱面',         price: 6.5,  cat: 'noodle', emoji: '🍝', color: '#EFEBE9' },
+  { id: 15, name: '康师傅红烧牛肉面（袋装）',   price: 4,    cat: 'noodle', emoji: '🍜', color: '#FFF3E0', img: 'images/kangshifu-hongshao-daizhuang.jpg' },
+  { id: 16, name: '康师傅老坛酸菜牛肉面（袋装）', price: 4,    cat: 'noodle', emoji: '🍜', color: '#E8F5E9', img: 'images/kangshifu-laotan-daizhuang.jpg' },
+  { id: 17, name: '康师傅金汤肥牛面（袋装）',   price: 4,    cat: 'noodle', emoji: '🍜', color: '#FFF8E1', img: '' },
+  { id: 18, name: '康师傅红烧牛肉面（桶装）',   price: 6,    cat: 'noodle', emoji: '🪣', color: '#FFE0B2', img: '' },
+  { id: 19, name: '康师傅老坛酸菜牛肉面（桶装）', price: 6,    cat: 'noodle', emoji: '🪣', color: '#C8E6C9', img: '' },
+  { id: 20, name: '康师傅金汤肥牛面（桶装）',   price: 6.5,  cat: 'noodle', emoji: '🪣', color: '#FFECB3', img: '' },
+  { id: 21, name: '三养炸酱面',               price: 6.5,  cat: 'noodle', emoji: '🍝', color: '#EFEBE9', img: 'images/sanyang-zhajiangmian.jpg' },
 
-  // 香烟
-  { id: 19, name: '利群',  price: 20, cat: 'cigarette', emoji: '🚬', color: '#FCE4EC' },
-  { id: 20, name: '红塔山', price: 16, cat: 'cigarette', emoji: '🚬', color: '#EFEBE9' },
-  { id: 21, name: '天子',  price: 23, cat: 'cigarette', emoji: '🚬', color: '#FFF8E1' },
-  { id: 22, name: '芙蓉王', price: 25, cat: 'cigarette', emoji: '🚬', color: '#E8F5E9' },
-  { id: 23, name: '玉溪',  price: 23, cat: 'cigarette', emoji: '🚬', color: '#E8EAF6' },
-  { id: 24, name: '软云',  price: 23, cat: 'cigarette', emoji: '🚬', color: '#E3F2FD' },
-  { id: 25, name: '紫云',  price: 15, cat: 'cigarette', emoji: '🚬', color: '#F3E5F5' },
+  // 香烟（烟草制品无法展示产品图，用emoji展示）
+  { id: 22, name: '利群',  price: 20, cat: 'cigarette', emoji: '🚬', color: '#FCE4EC', img: '' },
+  { id: 23, name: '红塔山', price: 16, cat: 'cigarette', emoji: '🚬', color: '#EFEBE9', img: '' },
+  { id: 24, name: '天子',  price: 23, cat: 'cigarette', emoji: '🚬', color: '#FFF8E1', img: '' },
+  { id: 25, name: '芙蓉王', price: 25, cat: 'cigarette', emoji: '🚬', color: '#E8F5E9', img: '' },
+  { id: 26, name: '玉溪',  price: 23, cat: 'cigarette', emoji: '🚬', color: '#E8EAF6', img: '' },
+  { id: 27, name: '软云',  price: 23, cat: 'cigarette', emoji: '🚬', color: '#E3F2FD', img: '' },
+  { id: 28, name: '紫云',  price: 15, cat: 'cigarette', emoji: '🚬', color: '#F3E5F5', img: '' },
 
   // 饮料
-  { id: 26, name: '百事可乐',       price: 4, cat: 'drink', emoji: '🥤', color: '#E3F2FD' },
-  { id: 27, name: '可口可乐',       price: 4, cat: 'drink', emoji: '🥤', color: '#FFEBEE' },
-  { id: 28, name: '雪碧',          price: 4, cat: 'drink', emoji: '🧊', color: '#E0F7FA' },
-  { id: 29, name: '统一茉莉蜜茶',    price: 4, cat: 'drink', emoji: '🍵', color: '#E8F5E9' },
-  { id: 30, name: '农夫山泉',       price: 2, cat: 'drink', emoji: '💧', color: '#F1F8E9' },
-  { id: 31, name: '脉动',          price: 6, cat: 'drink', emoji: '🍹', color: '#FFF8E1' },
+  { id: 29, name: '百事可乐',       price: 4, cat: 'drink', emoji: '🥤', color: '#E3F2FD', img: 'images/baishi-kele.jpg' },
+  { id: 30, name: '可口可乐',       price: 4, cat: 'drink', emoji: '🥤', color: '#FFEBEE', img: '' },
+  { id: 31, name: '雪碧',          price: 4, cat: 'drink', emoji: '🧊', color: '#E0F7FA', img: 'images/xuebi.jpg' },
+  { id: 32, name: '统一茉莉蜜茶',    price: 5, cat: 'drink', emoji: '🍵', color: '#E8F5E9', img: 'images/molimicha.jpg' },
+  { id: 33, name: '农夫山泉',       price: 2, cat: 'drink', emoji: '💧', color: '#F1F8E9', img: '' },
+  { id: 34, name: '脉动',          price: 6, cat: 'drink', emoji: '🍹', color: '#FFF8E1', img: 'images/maidong.jpg' },
+  { id: 41, name: '冰红茶',         price: 5, cat: 'drink', emoji: '🍋', color: '#FDEBD0', img: 'images/binghongcha.jpg' },
 
   // 其他
-  { id: 32, name: '打火机', price: 2,   cat: 'other', emoji: '🔥', color: '#EFEBE9' },
-  { id: 33, name: '抽纸',  price: 2.5, cat: 'other', emoji: '🧻', color: '#F3E5F5' },
+  { id: 35, name: '打火机',   price: 2,   cat: 'other', emoji: '🔥', color: '#EFEBE9', img: '' },
+  { id: 36, name: '抽纸',    price: 2.5, cat: 'other', emoji: '🧻', color: '#F3E5F5', img: 'images/chouzhi.jpg' },
+  { id: 37, name: '塑料碗',   price: 1,   cat: 'other', emoji: '🥣', color: '#ECEFF1', img: '' },
 ];
 
 // ==================== NOTIFICATION CONFIG ====================
@@ -945,9 +967,13 @@ function toggleCat(key) {
 
 function productCard(p) {
   const qty = cart[p.id] || 0;
+  const imgHtml = p.img
+    ? `<img src="${p.img}" alt="${p.name}" class="product-pic" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+    : '';
+  const emojiHtml = `<span class="product-emoji${p.img ? ' fallback' : ''}" style="background:${p.color};${p.img ? 'display:none' : ''}">${p.emoji}</span>`;
   return `
     <div class="product-card" onclick="addToCart(${p.id})">
-      <div class="product-img" style="background:${p.color}">${p.emoji}</div>
+      <div class="product-img">${imgHtml}${emojiHtml}</div>
       <div class="product-info">
         <div class="product-name">${p.name}</div>
         <span class="product-price">¥${p.price}<span class="product-price-unit"> /份</span></span>
